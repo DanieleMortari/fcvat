@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FCVAT — Flower Constellation Visualization and Analysis Tool</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- ES Module importmap: Three.js from CDN, no build step required -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three":                          "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+      "three/addons/":                  "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════ TOOLBAR ══ -->
+<div id="toolbar">
+
+  <!-- File menu -->
+  <div class="toolbar-group">
+    <div class="menu-btn" tabindex="0">
+      <button class="toolbar-btn">File ▾</button>
+      <div class="dropdown">
+        <button class="dropdown-item" id="menu-new">New Constellation</button>
+        <button class="dropdown-item" id="menu-open">Open (.flower / .json)…</button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="menu-save">Save</button>
+        <button class="dropdown-item" id="menu-saveas">Save As… (.flower)</button>
+        <button class="dropdown-item" id="menu-save-json">Save As… (.json)</button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="menu-open-group">Open Group…</button>
+        <button class="dropdown-item" id="menu-save-group">Save Group…</button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="menu-export-elems">Export Orbital Elements…</button>
+        <button class="dropdown-item" id="menu-export-png">Export Screenshot (PNG)…</button>
+        <button class="dropdown-item" id="menu-export-video">Export Video (WebM)…</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Animation controls -->
+  <div class="toolbar-group">
+    <button class="toolbar-btn" id="btn-play"  title="Play">▶</button>
+    <button class="toolbar-btn" id="btn-pause" title="Pause">⏸</button>
+    <button class="toolbar-btn" id="btn-stop"  title="Reset to t=0">■</button>
+  </div>
+
+  <!-- View menu -->
+  <div class="toolbar-group">
+    <div class="menu-btn" tabindex="0">
+      <button class="toolbar-btn">View ▾</button>
+      <div class="dropdown">
+        <button class="dropdown-item menu-radio" id="menu-frame-eci"
+                title="Inertial frame — planet rotates, orbits fixed">
+          ✓ ECI (Inertial frame)
+        </button>
+        <button class="dropdown-item menu-radio" id="menu-frame-ecef"
+                title="Earth-fixed frame — planet fixed, orbits drift">
+          &nbsp;&nbsp;ECEF (Earth-fixed frame)
+        </button>
+        <div class="dropdown-divider"></div>
+        <button class="dropdown-item" id="menu-about">About FCVAT…</button>
+      </div>
+    </div>
+  </div>
+
+  <span id="app-title">FCVAT</span>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════ MAIN ══════ -->
+<div id="main">
+
+  <!-- ═══════════════════════════════════════════ LEFT PANEL ══════════ -->
+  <div id="panel-left">
+
+    <!-- Constellation parameters -->
+    <div class="panel-section">
+      <h3>Constellation Parameters</h3>
+
+      <div class="form-row">
+        <label title="Number of petals (Np)">Petals (Np)</label>
+        <input type="number" id="inp-petals" value="2" min="1" max="50" step="1">
+      </div>
+      <div class="form-row">
+        <label title="Sidereal repetition periods (Nd)">Periods (Nd)</label>
+        <input type="number" id="inp-periods" value="1" min="1" max="50" step="1">
+      </div>
+      <div class="form-row">
+        <label title="Perigee altitude [km]">Perigee (km)</label>
+        <input type="number" id="inp-hp" value="600" min="200" max="100000" step="10">
+      </div>
+      <div class="form-row">
+        <label title="Orbital inclination [deg]">Incl. (°)</label>
+        <input type="number" id="inp-incl" value="63.4" min="0" max="180" step="0.1">
+      </div>
+      <div class="form-row">
+        <label title="Argument of perigee [deg]">Arg. perigee (°)</label>
+        <input type="number" id="inp-w" value="270" min="0" max="360" step="1">
+      </div>
+    </div>
+
+    <!-- Satellite distribution -->
+    <div class="panel-section">
+      <h3>Satellite Distribution</h3>
+
+      <div class="form-row">
+        <label title="Total number of satellites">Num. Sats</label>
+        <input type="number" id="inp-nsat" value="3" min="1" max="1000" step="1">
+      </div>
+      <div class="form-row">
+        <label title="Phase numerator (Fn)">Phase Num</label>
+        <input type="number" id="inp-phaseNum" value="1" min="0" step="1">
+      </div>
+      <div class="form-row">
+        <label title="Phase denominator (Fd)">Phase Den</label>
+        <input type="number" id="inp-phaseDen" value="3" min="1" step="1">
+      </div>
+      <div class="form-row">
+        <label title="Phasing step (Fh)">Phasing Step</label>
+        <input type="number" id="inp-phasingStep" value="0" min="0" step="1">
+      </div>
+      <div class="form-row">
+        <label title="RAAN of first satellite [deg]">RAAN₀ (°)</label>
+        <input type="number" id="inp-startRAAN" value="0" step="0.1">
+      </div>
+      <div class="form-row">
+        <label title="Mean anomaly of first satellite [deg]">M₀ (°)</label>
+        <input type="number" id="inp-M0" value="0" step="0.1">
+      </div>
+
+      <button class="panel-btn primary" id="btn-apply">Apply ↵</button>
+    </div>
+
+    <!-- Derived parameters -->
+    <div class="panel-section">
+      <h3>Derived Parameters</h3>
+      <div class="derived-grid">
+        <div class="derived-item">a (km): <span id="disp-a">—</span></div>
+        <div class="derived-item">e: <span id="disp-e">—</span></div>
+        <div class="derived-item">i (°): <span id="disp-i">—</span></div>
+        <div class="derived-item">ω (°): <span id="disp-omega">—</span></div>
+        <div class="derived-item">T (h): <span id="disp-T">—</span></div>
+        <div class="derived-item">Rp (km): <span id="disp-rp">—</span></div>
+        <div class="derived-item">Ra (km): <span id="disp-ra">—</span></div>
+      </div>
+    </div>
+
+    <!-- Simulation options -->
+    <div class="panel-section">
+      <h3>Simulation</h3>
+
+      <div class="form-row">
+        <label>Start Date (UTC)</label>
+        <input type="datetime-local" id="inp-simdate" step="1">
+      </div>
+      <div class="form-row">
+        <label>Planet</label>
+        <select id="sel-planet">
+          <option value="Earth">Earth</option>
+        </select>
+      </div>
+      <label class="checkbox-row">
+        <input type="checkbox" id="chk-perturbations"> J2 Perturbations
+      </label>
+      <div class="form-row">
+        <label>Speed</label>
+        <input type="range" id="inp-speed" min="1" max="10000" value="500" step="1">
+        <span id="lbl-speed">500×</span>
+      </div>
+      <div class="form-row">
+        <label>Frame</label>
+        <select id="sel-frame">
+          <option value="ECI">ECI (Earth rotates)</option>
+          <option value="ECEF">ECEF (Sat drifts)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Visibility -->
+    <div class="panel-section">
+      <h3>Visibility</h3>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="chk-orbits"> Inertial orbits
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="chk-groundtrack"> Rotating trajectories
+      </label>
+      <label class="checkbox-row">
+        <input type="checkbox" id="chk-satellites" checked> Satellites
+      </label>
+      <div class="form-row" style="margin-left:20px">
+        <label style="min-width:unset">Size</label>
+        <input type="range" id="inp-sat-size" min="0" max="1" step="0.01" value="0.3" style="flex:1;accent-color:var(--accent)">
+        <span id="lbl-sat-size" style="min-width:28px;text-align:right;color:var(--accent)">0.3</span>
+      </div>
+    </div>
+
+    <!-- Author -->
+    <div class="panel-section">
+      <h3>Author</h3>
+      <div class="panel-author">Dr Christian Bruccoleri</div>
+    </div>
+
+    <!-- Extra actions -->
+    <div class="panel-section">
+      <button class="panel-btn" id="btn-new">New Default Constellation</button>
+    </div>
+
+  </div><!-- #panel-left -->
+
+
+  <!-- ═══════════════════════════════════════════ 3D CANVAS ══════════ -->
+  <div id="canvas-container">
+    <canvas id="render-canvas"></canvas>
+  </div>
+
+</div><!-- #main -->
+
+
+<!-- ══════════════════════════════════════════════════════════ STATUS BAR ══ -->
+<div id="status-bar">
+  <span id="status-message"></span>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════ BOOT ══════ -->
+<script type="module" src="js/main.js"></script>
+
+</body>
+</html>

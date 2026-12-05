@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Sun",
+    "equatorialRadius": 695700.0,
+    "polarRadius": 695700.0,
+    "mu": 132712440018.0,
+    "rotationPeriod": 2192832.0,
+    "texture": "sun.jpg"
+  },
+  {
+    "name": "Mercury",
+    "equatorialRadius": 2439.7,
+    "polarRadius": 2439.7,
+    "mu": 22032.0,
+    "rotationPeriod": 5067014.4,
+    "texture": "mercury.jpg"
+  },
+  {
+    "name": "Venus",
+    "equatorialRadius": 6051.8,
+    "polarRadius": 6051.8,
+    "mu": 324859.0,
+    "rotationPeriod": -20996832.0,
+    "texture": "venus.jpg"
+  },
+  {
+    "name": "Earth",
+    "equatorialRadius": 6378.1363,
+    "polarRadius": 6356.7516,
+    "mu": 398600.4415,
+    "rotationPeriod": 86164.09,
+    "texture": "earth.jpg"
+  },
+  {
+    "name": "Mars",
+    "equatorialRadius": 3396.2,
+    "polarRadius": 3376.2,
+    "mu": 42828.0,
+    "rotationPeriod": 88642.66,
+    "texture": "mars.jpg"
+  },
+  {
+    "name": "Jupiter",
+    "equatorialRadius": 71492.0,
+    "polarRadius": 66854.0,
+    "mu": 126686534.0,
+    "rotationPeriod": 35730.0,
+    "texture": "jupiter.jpg"
+  },
+  {
+    "name": "Saturn",
+    "equatorialRadius": 60268.0,
+    "polarRadius": 54364.0,
+    "mu": 37931187.0,
+    "rotationPeriod": 38018.0,
+    "texture": "saturn.jpg"
+  },
+  {
+    "name": "Uranus",
+    "equatorialRadius": 25559.0,
+    "polarRadius": 24973.0,
+    "mu": 5793966.0,
+    "rotationPeriod": -62064.0,
+    "texture": "uranus.jpg"
+  },
+  {
+    "name": "Neptune",
+    "equatorialRadius": 24764.0,
+    "polarRadius": 24341.0,
+    "mu": 6836529.0,
+    "rotationPeriod": 57996.0,
+    "texture": "neptune.jpg"
+  },
+  {
+    "name": "Pluto",
+    "equatorialRadius": 1188.0,
+    "polarRadius": 1188.0,
+    "mu": 869.6,
+    "rotationPeriod": -551854.08,
+    "texture": "pluto.jpg"
+  }
+]
